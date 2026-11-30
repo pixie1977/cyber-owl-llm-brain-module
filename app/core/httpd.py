@@ -17,6 +17,7 @@ from app.core.behaviour import Behaviour
 from app.core.data.data import TextRequest, FaceDetection
 from app.core.logger import get_logger
 from app.integration.integration_adapter import stop_tts, send_to_tts
+from app.tools.scheduler import get_scheduler
 
 # --- Настройка логирования ---
 log = get_logger(__name__)
@@ -32,9 +33,15 @@ async def lifespan(app: FastAPI):
     behaviour.start()
     # Запускаем _loop() в текущем event loop (тот же, что у FastAPI)
     asyncio.create_task(behaviour._loop())
+
+    # Запускаем планировщик
+    scheduler = get_scheduler()
+    asyncio.create_task(scheduler.start())
     print("Поведенческий модуль запущен!")
     yield
     # ---- 2. ЭТО вызовется ПРИ ЗАВЕРШЕНИИ РАБОТЫ (СТОПЕ) ----
+    scheduler = get_scheduler()
+    asyncio.create_task(scheduler.stop())
     behaviour.stop()
     print("Поведенческий модуль останавливается...")
 
@@ -102,4 +109,49 @@ async def api_stop_tts() -> dict:
         return {"status": "stopped"}
     except Exception as e:
         log.error("Ошибка при остановке TTS через /api/stop: %s", e)
+        return {"status": "error", "detail": str(e)}
+
+
+@app.get("/api/scheduler/tasks")
+async def api_get_scheduler_tasks() -> dict:
+    """
+    Получает список активных задач планировщика.
+    Вызывается: curl http://localhost:8000/api/scheduler/tasks
+    """
+    try:
+        scheduler = get_scheduler()
+        tasks = scheduler.get_active_tasks()
+        return {
+            "status": "success",
+            "tasks": [
+                {
+                    "id": task.id,
+                    "type": task.task_type.value,
+                    "message": task.message,
+                    "scheduled_time": task.scheduled_time.isoformat(),
+                    "status": task.status.value,
+                }
+                for task in tasks
+            ],
+        }
+    except Exception as e:
+        log.error("Ошибка при получении задач планировщика: %s", e)
+        return {"status": "error", "detail": str(e)}
+
+
+@app.delete("/api/scheduler/tasks/{task_id}")
+async def api_cancel_scheduler_task(task_id: str) -> dict:
+    """
+    Отменяет задачу планировщика.
+    Вызывается: curl -X DELETE http://localhost:8000/api/scheduler/tasks/task_123
+    """
+    try:
+        scheduler = get_scheduler()
+        success = await scheduler.cancel_task(task_id)
+        if success:
+            return {"status": "cancelled", "task_id": task_id}
+        else:
+            return {"status": "not_found", "task_id": task_id}
+    except Exception as e:
+        log.error("Ошибка при отмене задачи: %s", e)
         return {"status": "error", "detail": str(e)}

@@ -27,6 +27,7 @@ from app.tools.dice_tool import roll_dice_tool
 from app.tools.jokes import joke_tool
 from app.tools.math import math_tool
 from app.tools.qdrant import search_knowledge_base
+from app.tools.scheduler_tool import schedule_task
 from app.tools.time import time_tool
 from app.tools.toast import toast_tool
 
@@ -62,6 +63,7 @@ action_tools = [
     roll_dice_tool,
     joke_tool,
     toast_tool,
+    schedule_task,
     trigger_vicious_response,
     not_understand_this,
 ]

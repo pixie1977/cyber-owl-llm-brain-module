@@ -19,6 +19,7 @@ from app.integration.integration_adapter import (
 )
 from app.integration.client import PostClient
 from app.tools.brawl import get_mat_count, trigger_violent_mode
+from app.tools.movements import MovementController
 from app.tools.common_data.context_common import get_common_context
 from app.tools.common_data.context_psychology import get_psychology_phrase
 from app.tools.greetengs import get_greetengs
@@ -51,7 +52,28 @@ ECHO_SIMILARITY_THRESHOLD = 0.5  # Порог эхо-проверки: "как �
 STOP_COMMANDS = ["стоп", "молчи", "хватит", "замолчи", "прекрати", "stop", "quiet", "silence"]
 
 # --- Команды для запоминания лица ---
-REGISTER_COMMANDS = ["запомни", "запомни меня", "я -", "меня зовут", "моё имя", "зови меня"]
+REGISTER_COMMANDS = ["запомни", "запомни меня", "меня зовут", "моё имя", "зови меня"]
+
+# --- Команды физических движений ---
+MOVEMENT_COMMANDS = [
+    "погладь", "погладь меня", "погладь живот", "погладь пузико",
+    "помаши", "помаши крылом", "помаши",
+    "обними", "обними меня", "объятия", "дай обнимашки",
+]
+
+# --- Маппинг фраз на названия движений ---
+MOVEMENT_NAME_MAP = {
+    "погладь": "scratch_belly",
+    "погладь меня": "scratch_belly",
+    "погладь живот": "scratch_belly",
+    "погладь пузико": "scratch_belly",
+    "помаши": "wave_wing",
+    "помаши крылом": "wave_wing",
+    "обними": "hugs",
+    "обними меня": "hugs",
+    "объятия": "hugs",
+    "дай обнимашки": "hugs",
+}
 
 # --- Паттерны для извлечения имени ---
 NAME_PATTERNS = [
@@ -177,6 +199,7 @@ class Behaviour:
         self._current_tts_task: Optional[asyncio.Task] = None
         self._abort_processing: bool = False
         self._last_faces: List[FaceDetection] = []
+        self._movement_controller = MovementController()
 
     # ——— Основной цикл ———
     async def _loop(self) -> None:
@@ -286,19 +309,16 @@ class Behaviour:
             match = re.search(pattern, text)
             if match:
                 name = match.group(1).strip()
-                # Делаем первую букву заглавной
-                return name.capitalize()
+                # .capitalize() не работает для кириллицы на некоторых Python
+                # Используем ручное преобразование: первая буква заглавная, остальные строчные
+                if name:
+                    return name[0].upper() + name[1:].lower()
         return None
 
     def _is_register_command(self, text: str) -> bool:
         """
         Проверяет, является ли фраза командой для запоминания лица.
-
-        Args:
-            text: Текст фразы (в нижнем регистре).
-
-        Returns:
-            True, если это команда для запоминания.
+        Только явные команды — не реагируем на случайные "я - ...".
         """
         return any(cmd in text for cmd in REGISTER_COMMANDS)
 
@@ -342,6 +362,46 @@ class Behaviour:
         except Exception as e:
             log.error(f"Ошибка при отправке запроса на регистрацию лица: {e}")
             return False
+
+    # ——— Физические движения ———
+    def _is_movement_command(self, text: str) -> bool:
+        """
+        Проверяет, является ли фраза командой физического движения.
+
+        Args:
+            text: Текст фразы (в нижнем регистре).
+
+        Returns:
+            True, если это команда движения.
+        """
+        return any(cmd in text for cmd in MOVEMENT_COMMANDS)
+
+    def _extract_movement_name(self, text: str) -> Optional[str]:
+        """
+        Извлекает название движения из фразы пользователя.
+
+        Args:
+            text: Текст фразы (в нижнем регистре).
+
+        Returns:
+            Название движения ('scratch_belly', 'wave_wing', 'hugs') или None.
+        """
+        for phrase, movement_name in MOVEMENT_NAME_MAP.items():
+            if phrase in text:
+                return movement_name
+        return None
+
+    async def execute_movement(self, movement_name: str) -> bool:
+        """
+        Выполняет физическое движение по названию.
+
+        Args:
+            movement_name: Название движения.
+
+        Returns:
+            True, если движение выполнено успешно.
+        """
+        return await self._movement_controller.execute_movement(movement_name)
 
     # ——— Обработка запросов ———
     async def _process_user_query(self, item: Dict[str, Any]) -> None:
@@ -425,6 +485,24 @@ class Behaviour:
             else:
                 log.warning("Не удалось извлечь имя из фразы")
                 await self._speak("Пожалуйста, скажи своё имя чётче.")
+                return
+
+        # Проверка команды физического движения
+        if self._is_movement_command(raw_question):
+            movement_name = self._extract_movement_name(raw_question)
+            if movement_name:
+                log.info(f"Обнаружена команда движения: {movement_name}")
+                success = await self.execute_movement(movement_name)
+                if success:
+                    movement_responses = {
+                        "scratch_belly": "Почёсываю животик, приятно!",
+                        "wave_wing": "Машу крылышком!",
+                        "hugs": "Обнимаю тебя крепко-крепко!",
+                    }
+                    response = movement_responses.get(movement_name, "Выполняю движение!")
+                    await self._speak(response)
+                else:
+                    await self._speak("К сожалению, не смог выполнить движение.")
                 return
 
         expression = self.expression_detector.analyze(raw_question)
