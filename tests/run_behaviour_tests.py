@@ -1,8 +1,8 @@
 """
 Простой тестовый раннер для проверки тестов behaviour.
 """
-import sys
 import os
+import sys
 
 # Добавляем корень проекта в путь
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
@@ -20,7 +20,7 @@ def run_tests():
     print("\n=== Тесты STOP_COMMANDS ===")
     test_class = TestStopCommands()
     test_class.setup_method()
-    
+
     for method_name in dir(test_class):
         if method_name.startswith('test_'):
             try:
@@ -36,7 +36,7 @@ def run_tests():
     print("\n=== Тесты REGISTER_COMMANDS ===")
     test_class = TestRegisterCommands()
     test_class.setup_method()
-    
+
     for method_name in dir(test_class):
         if method_name.startswith('test_'):
             try:
@@ -52,7 +52,7 @@ def run_tests():
     print("\n=== Тесты извлечения имени ===")
     test_class = TestExtractName()
     test_class.setup_method()
-    
+
     for method_name in dir(test_class):
         if method_name.startswith('test_'):
             try:
@@ -66,12 +66,12 @@ def run_tests():
 
     print(f"\n{'='*60}")
     print(f"Результаты: {passed} passed, {failed} failed")
-    
+
     if errors:
-        print(f"\nОшибки:")
+        print("\nОшибки:")
         for error in errors:
             print(f"  - {error}")
-    
+
     return failed == 0
 
 

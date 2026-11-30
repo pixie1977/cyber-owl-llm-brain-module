@@ -1,10 +1,8 @@
 """
 Тесты для roll_dice_tool — преобразование чисел в слова для TTS.
 """
-import pytest
 
-from app.tools.dice_tool import roll_dice_tool, _number_to_words
-
+from app.tools.dice_tool import _number_to_words, roll_dice_tool
 
 # Прямой вызов оригинальной функции (без @tool wrapper)
 _dice = roll_dice_tool.func

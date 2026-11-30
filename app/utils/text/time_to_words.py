@@ -4,6 +4,7 @@ time2words.py : перевод времени в русскую пропись
 """
 
 from __future__ import annotations
+
 import datetime as dt
 from functools import lru_cache
 from typing import Tuple, Union

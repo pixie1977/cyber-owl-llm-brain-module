@@ -3,12 +3,13 @@
 Поддерживает таймеры, будильники и регулярные напоминания.
 """
 import asyncio
+import contextlib
 import uuid
 from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Callable, Any
+from typing import Callable, Dict, List, Optional
 
 from app.core.logger import get_logger
-from app.tools.scheduler_data import SchedulerTask, TaskType, TaskStatus
+from app.tools.scheduler_data import SchedulerTask, TaskStatus, TaskType
 
 log = get_logger(__name__)
 
@@ -39,10 +40,8 @@ class Scheduler:
         self._running = False
         if self._scheduler_task:
             self._scheduler_task.cancel()
-            try:
+            with contextlib.suppress(asyncio.CancelledError):
                 await self._scheduler_task
-            except asyncio.CancelledError:
-                pass
         log.info("Планировщик остановлен")
 
     async def add_task(

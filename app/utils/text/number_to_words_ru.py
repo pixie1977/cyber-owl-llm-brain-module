@@ -3,12 +3,12 @@
 """
 import re
 
-from app.core.logger import get_logger
 from num2words import num2words
+
+from app.core.logger import get_logger
 
 log = get_logger(__name__)
 
-import re
 
 
 def clean_math_text(text: str) -> str:
@@ -81,8 +81,6 @@ def float_to_text_russian(value: str) -> str:
             "шестьдесят", "семьдесят", "восемьдесят", "девяносто"]
     hundreds = ["", "сто", "двести", "триста", "четыреста", "пятьсот",
                 "шестьсот", "семьсот", "восемьсот", "девятьсот"]
-    thousands = ["", "одна тысяча", "две тысячи", "три тысячи", "четыре тысячи",
-                 "пять тысяч", "шесть тысяч", "семь тысяч", "восемь тысяч", "девять тысяч"]
 
     def number_to_words(n: int) -> str:
         if n == 0:

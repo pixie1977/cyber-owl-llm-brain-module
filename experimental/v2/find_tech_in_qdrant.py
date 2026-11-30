@@ -1,5 +1,4 @@
 import httpx
-import ollama
 from llama_index.core import StorageContext, VectorStoreIndex
 from llama_index.vector_stores.qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient
@@ -21,11 +20,11 @@ vector_store = QdrantVectorStore(
 # Обертка в индекс LlamaIndex
 storage_context = StorageContext.from_defaults(vector_store=vector_store)
 
-from llama_index.core import VectorStoreIndex, StorageContext
+from llama_index.core import StorageContext
 from llama_index.embeddings.ollama import OllamaEmbedding
 from llama_index.llms.ollama import Ollama
-from qdrant_client import QdrantClient
 from llama_index.vector_stores.qdrant import QdrantVectorStore
+from qdrant_client import QdrantClient
 
 # 1. Явно инициализируем модель эмбеддингов и LLM через LlamaIndex классы
 embed_model = OllamaEmbedding(model_name="nomic-embed-text")
@@ -64,7 +63,7 @@ retriever = index.as_retriever(similarity_top_k=5)
 def retrieve_and_assemble(query_topic: str) -> str:
     print(f"🔍 Ищу релевантные компоненты в Qdrant по запросу: '{query_topic}'...")
 
-    nodes = retriever.retrieve(query_topic)
+    retriever.retrieve(query_topic)
 
     # Отправляем запрос и получаем структурированный документ
     response = query_engine.query(query_topic)

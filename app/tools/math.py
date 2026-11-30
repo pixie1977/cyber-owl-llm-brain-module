@@ -6,7 +6,9 @@ import re
 from math import pi
 
 from langchain_core.tools import tool
-from sympy import pi as sym_pi, sin, cos, tan
+from sympy import cos, sin, tan
+from sympy import pi as sym_pi
+
 from app.core.logger import get_logger
 from app.utils.text.number_to_words_ru import textify_result
 
@@ -73,8 +75,8 @@ def calculator(expression: str) -> str:
     log.info(f"calculator tool: Получено выражение '{expression}'")
 
     try:
-        from sympy import sympify, simplify
         import sympy as sp
+        from sympy import simplify, sympify
 
         expr = expression.strip()
 

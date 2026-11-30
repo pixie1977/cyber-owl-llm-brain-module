@@ -5,9 +5,9 @@
 
 from langchain_core.tools import tool
 
+from app.core.logic.shuffle_bag import ShuffleBag
 from app.tools.brawl_data.brawl_templates import brawl_templates_shuffle
 from app.tools.brawl_data.brawl_words import agressive_words_shuffle
-from app.core.logic.shuffle_bag import ShuffleBag
 
 not_understand_shuffle = ShuffleBag([
     "Ни хера не поняла, но очень интересно!",

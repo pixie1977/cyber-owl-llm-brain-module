@@ -3,7 +3,6 @@
 """
 from app.core.logger import get_logger
 
-
 log = get_logger(__file__[:-3])
 
 def levenshtein_distance(s1: str, s2: str) -> int:

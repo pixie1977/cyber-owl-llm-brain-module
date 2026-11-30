@@ -8,7 +8,7 @@ from asyncio import set_event_loop
 
 import uvicorn
 
-from app.config.config import MBB_HOST, MBB_PORT, MBB_LOG_LEVEL
+from app.config.config import MBB_HOST, MBB_LOG_LEVEL, MBB_PORT
 from app.core.httpd import app
 
 if __name__ == "__main__":

@@ -1,20 +1,15 @@
 """
 Тесты для функционала запоминания лиц и стоп-команд в Behaviour.
 """
-import asyncio
-import re
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
 from app.core.behaviour import (
-    Behaviour,
-    REGISTER_COMMANDS,
     STOP_COMMANDS,
-    NAME_PATTERNS,
+    Behaviour,
 )
 from app.core.data.data import FaceDetection
-
 
 # ==================== Тесты STOP_COMMANDS ====================
 
@@ -349,7 +344,7 @@ class TestNamePatterns:
         assert name == "Аня"
 
     def test_pattern_zapomni_with_tab(self):
-        name = self.behaviour._extract_name_from_text("запомни\тзовут лена")
+        name = self.behaviour._extract_name_from_text(r"запомни\тзовут лена")
         assert name == "Лена"
 
     def test_pattern_mixed_dash_between_names(self):
@@ -668,7 +663,7 @@ class TestPhraseRecent:
 
     def test_phrase_recent_same_phrase(self):
         """Одинаковые фразы считаются недавними."""
-        from app.core.behaviour import _record_phrase, _is_phrase_recent
+        from app.core.behaviour import _is_phrase_recent, _record_phrase
 
         _record_phrase("привет")
         result = _is_phrase_recent("привет")
@@ -676,7 +671,7 @@ class TestPhraseRecent:
 
     def test_phrase_recent_similar_phrase(self):
         """Похожие фразы считаются недавними."""
-        from app.core.behaviour import _record_phrase, _is_phrase_recent
+        from app.core.behaviour import _is_phrase_recent, _record_phrase
 
         _record_phrase("как дела")
         result = _is_phrase_recent("как твои дела")
@@ -684,7 +679,7 @@ class TestPhraseRecent:
 
     def test_phrase_recent_different_phrase(self):
         """Разные фразы не считаются недавними."""
-        from app.core.behaviour import _record_phrase, _is_phrase_recent
+        from app.core.behaviour import _is_phrase_recent, _record_phrase
 
         _record_phrase("привет мир")
         result = _is_phrase_recent("отличная погода")
@@ -698,7 +693,7 @@ class TestRecordPhrase:
 
     def test_record_phrase_adds_to_history(self):
         """Фраза добавляется в историю."""
-        from app.core.behaviour import _record_phrase, _recent_phrases
+        from app.core.behaviour import _recent_phrases, _record_phrase
 
         _record_phrase("тестовая фраза")
         assert len(_recent_phrases) > 0
@@ -706,7 +701,11 @@ class TestRecordPhrase:
 
     def test_record_phrase_max_size(self):
         """История не превышает _MAX_RECENT_PHRASES."""
-        from app.core.behaviour import _record_phrase, _recent_phrases, _MAX_RECENT_PHRASES
+        from app.core.behaviour import (
+            _MAX_RECENT_PHRASES,
+            _recent_phrases,
+            _record_phrase,
+        )
 
         # Очищаем историю
         _recent_phrases.clear()

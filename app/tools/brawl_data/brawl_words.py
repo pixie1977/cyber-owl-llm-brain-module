@@ -142,9 +142,9 @@ agressive_words_txt = """
 Чужеяд,
 Шаврик,
 Шалопут,
-Шлында, 
+Шлында,
 Шпынь-голова,
-Щаул 
+Щаул
 """
 
 words = re.findall(r'[а-яёa-z-]+', agressive_words_txt)

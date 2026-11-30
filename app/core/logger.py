@@ -8,7 +8,6 @@ from logging.handlers import RotatingFileHandler
 
 from app.config.config import MBB_LOGS_DIR
 
-
 # Определяем путь к каталогу логов
 LOGS_DIR = MBB_LOGS_DIR or os.path.join(os.path.dirname(os.path.dirname(__file__)), "logs")
 os.makedirs(LOGS_DIR, exist_ok=True)

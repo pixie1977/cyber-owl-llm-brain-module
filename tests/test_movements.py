@@ -2,26 +2,23 @@
 Тесты для физических движений робота-совы.
 Проверка MovementController и интеграции с Behaviour.
 """
-import asyncio
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
+from app.core.behaviour import (
+    MOVEMENT_COMMANDS,
+    Behaviour,
+)
 from app.tools.movements import (
-    MovementController,
     DEFAULT_POSITION,
-    WINGS_FULL_OPEN,
-    WINGS_CLOSED,
     HEAD_CENTER,
     HEAD_TILT_LEFT,
     SMALL_MOVEMENT,
+    WINGS_CLOSED,
+    WINGS_FULL_OPEN,
+    MovementController,
 )
-from app.core.behaviour import (
-    Behaviour,
-    MOVEMENT_COMMANDS,
-    MOVEMENT_NAME_MAP,
-)
-
 
 # ==================== Тесты MOVEMENT_COMMANDS ====================
 

@@ -8,9 +8,8 @@
 4. Векторный поиск с повышенным порогом
 5. Предотвращение повторения фраз
 """
-import sys
 import os
-import time
+import sys
 from unittest.mock import AsyncMock, MagicMock, patch
 
 # Добавляем корень проекта в sys.path
@@ -173,7 +172,11 @@ class TestPhraseHistory:
 
     def setup_method(self):
         """Импортируем функции и сбрасываем состояние."""
-        from app.core.behaviour import _is_phrase_recent, _record_phrase, _recent_phrases
+        from app.core.behaviour import (
+            _is_phrase_recent,
+            _recent_phrases,
+            _record_phrase,
+        )
         # Сбрасываем историю
         _recent_phrases.clear()
         self.is_phrase_recent = _is_phrase_recent
@@ -201,14 +204,14 @@ class TestPhraseHistory:
 
     def test_max_phrases_limit(self):
         """История не превышает _MAX_RECENT_PHRASES"""
-        from app.core.behaviour import _recent_phrases, _MAX_RECENT_PHRASES
+        from app.core.behaviour import _MAX_RECENT_PHRASES, _recent_phrases
         for i in range(_MAX_RECENT_PHRASES + 10):
             self.record_phrase(f"фраза {i}")
         assert len(_recent_phrases) <= _MAX_RECENT_PHRASES
 
     def test_old_phrases_evicted(self):
         """Старые фразы удаляются при переполнении"""
-        from app.core.behaviour import _recent_phrases, _MAX_RECENT_PHRASES
+        from app.core.behaviour import _MAX_RECENT_PHRASES, _recent_phrases
         # Заполняем
         for i in range(_MAX_RECENT_PHRASES):
             self.record_phrase(f"фраза {i}")
@@ -267,8 +270,8 @@ class TestEchoDetection:
     @pytest.mark.asyncio
     async def test_duplicate_question_with_keywords_is_echo(self):
         """Повторный запрос с ключевым словом → эхо-проверка срабатывает"""
-        from app.core.behaviour import Behaviour
         from app.core import behaviour
+        from app.core.behaviour import Behaviour
 
         with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
             beh = Behaviour()
@@ -296,8 +299,8 @@ class TestEchoDetection:
     @pytest.mark.asyncio
     async def test_no_keyword_no_echo_check(self):
         """Запрос без ключевых слов → векторный поиск определяет поведение"""
-        from app.core.behaviour import Behaviour
         from app.core import behaviour
+        from app.core.behaviour import Behaviour
 
         with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
             beh = Behaviour()
@@ -322,8 +325,8 @@ class TestEchoDetection:
     @pytest.mark.asyncio
     async def test_different_question_not_echo(self):
         """Разный запрос → не эхо, идёт в очередь"""
-        from app.core.behaviour import Behaviour
         from app.core import behaviour
+        from app.core.behaviour import Behaviour
 
         with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
             beh = Behaviour()
@@ -516,9 +519,9 @@ class TestVectorSearchThreshold:
             "как дела сегодня": "Хорошо, спасибо"
         }
         vs = VectorSearch(context)
-        result = vs.find_answer("как дела")
+        vs.find_answer("как дела")
         # Может вернуть None или ответ — зависит от данных
-        assert result is not None or True  # pass
+        assert True  # pass
 
     def test_empty_context_raises(self):
         """Пустой контекст → ValueError (sklearn не может обработать пустой список)"""
@@ -597,7 +600,6 @@ class TestHallucinationScenario:
     async def test_different_phrases_can_be_repeated_after_cooldown(self):
         """Разные фразы не повторяются в рамках cooldown"""
         from app.core.behaviour import Behaviour
-        from app.core.behaviour import _recent_phrases
 
         with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
             beh = Behaviour()
@@ -666,8 +668,8 @@ class TestHallucinationScenario:
     @pytest.mark.asyncio
     async def test_echo_prevents_rapid_repeats(self):
         """Быстрые повторы → last_user_question обновляется, система не падает"""
-        from app.core.behaviour import Behaviour
         from app.core import behaviour
+        from app.core.behaviour import Behaviour
 
         with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
             beh = Behaviour()
@@ -682,7 +684,7 @@ class TestHallucinationScenario:
                 with patch('app.core.behaviour.send_to_tts', new_callable=AsyncMock):
                     with patch('app.core.behaviour.send_mat_sign_servo', new_callable=AsyncMock):
                         # Три одинаковых запроса
-                        for i in range(3):
+                        for _i in range(3):
                             await beh.post_user_query("камрад, повтори")
 
                         # last_user_question должен быть установлен

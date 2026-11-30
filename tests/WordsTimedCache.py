@@ -5,7 +5,7 @@ class WordsTimedCache:
 
     def __init__(self, time_in_seconds):
         self.time_in_seconds = time_in_seconds
-        self.store = dict()
+        self.store = {}
     def put(self, word):
         self.store[word] = time.time()
     def check(self, word):

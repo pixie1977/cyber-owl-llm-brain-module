@@ -6,17 +6,15 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
-from typing import List
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
 
 from app.config.config import MBB_DOC_ROOT
 from app.core.behaviour import Behaviour
-from app.core.data.data import TextRequest, FaceDetection
+from app.core.data.data import FaceDetection, TextRequest
 from app.core.logger import get_logger
-from app.integration.integration_adapter import stop_tts, send_to_tts
+from app.integration.integration_adapter import stop_tts
 from app.tools.scheduler_tool import get_scheduler
 
 # --- Настройка логирования ---

@@ -10,7 +10,7 @@ from langchain_core.tools import tool
 
 from app.core.logger import get_logger
 from app.tools.scheduler import Scheduler
-from app.tools.scheduler_data import TaskType, TaskStatus
+from app.tools.scheduler_data import TaskType
 
 log = get_logger(__name__)
 

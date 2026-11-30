@@ -3,12 +3,12 @@
 """
 import random
 import re
+
 from fuzzywuzzy import fuzz
 
 from app.core.logger import get_logger
 from app.core.logic.shuffle_bag import ShuffleBag
 from app.utils.text.time_to_words import time_to_text
-
 
 log = get_logger(__name__)
 

@@ -3,9 +3,8 @@
 """
 
 import asyncio
-import time
 
-from app.config.config import SERVO_URL, TTS_URL, TTS_STOP_URL
+from app.config.config import SERVO_URL, TTS_STOP_URL, TTS_URL
 from app.core.logger import get_logger
 from app.integration.client import PostClient
 from app.utils.text.basic_text_utils import wrap_answer_with_ssml

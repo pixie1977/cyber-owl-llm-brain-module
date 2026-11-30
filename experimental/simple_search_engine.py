@@ -1,10 +1,9 @@
-import json
 
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient
+
 # Пробуем сделать сырой поиск прямо через векторный стор, минуя цепочки RAG
-from llama_index.core.vector_stores import VectorStoreQuery
 
 QDRANT_URL = "http://localhost:6333"
 COLLECTION_NAME = "samanta_archive"
@@ -14,7 +13,6 @@ EMBEDDING_MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12
 embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL_NAME)
 from llama_index.core import StorageContext, VectorStoreIndex
 from llama_index.vector_stores.qdrant import QdrantVectorStore
-from qdrant_client import QdrantClient
 
 # Подключение
 client = QdrantClient(QDRANT_URL)

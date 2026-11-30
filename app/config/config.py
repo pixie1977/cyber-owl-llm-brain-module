@@ -5,8 +5,8 @@
 
 import os
 from distutils.util import strtobool
-from dotenv import load_dotenv
 
+from dotenv import load_dotenv
 
 # Определяем текущую директорию
 CURRENT_DIRECTORY = os.path.dirname(os.path.abspath(__file__))

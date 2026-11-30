@@ -10,10 +10,11 @@ warnings.filterwarnings(
     module="langgraph.checkpoint.serde.encrypted"
 )
 
-from langchain_ollama import ChatOllama
-from langchain.tools import tool
 from langchain.agents import create_agent
+from langchain.tools import tool
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_ollama import ChatOllama
+
 
 # --- Инструмент ---
 @tool

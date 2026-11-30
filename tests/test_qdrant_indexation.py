@@ -1,10 +1,8 @@
 # tests/test_qdrant_indexation.py
-import asyncio
-import os
 import time
+from pathlib import Path
 
 import pytest
-from pathlib import Path
 from qdrant_client import QdrantClient
 from qdrant_client.http.models import Distance, VectorParams
 

@@ -14,7 +14,12 @@ from langchain_ollama import ChatOllama
 from num2words import num2words
 
 from app.config.config import MBB_OLLAMA_MODEL_NAME
-from app.core.llm.promts import PROMPT_DEFAULT_CRAZY, PROMPT_CONSULTANT, PROMPT_CONSULTANT_VOICE, PROMPT_TOOLS
+from app.core.llm.promts import (
+    PROMPT_CONSULTANT,
+    PROMPT_CONSULTANT_VOICE,
+    PROMPT_DEFAULT_CRAZY,
+    PROMPT_TOOLS,
+)
 from app.core.llm.trigram_router_selection_config import classify_intent
 from app.core.logger import get_logger
 from app.tools.brawl import (

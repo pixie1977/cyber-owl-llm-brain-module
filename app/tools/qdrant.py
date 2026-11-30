@@ -2,9 +2,9 @@
 Модуль для поиска информации в базе знаний Qdrant.
 """
 
+from langchain.tools import tool
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_qdrant import QdrantVectorStore
-from langchain.tools import tool
 from qdrant_client import QdrantClient
 
 from app.core.logger import get_logger

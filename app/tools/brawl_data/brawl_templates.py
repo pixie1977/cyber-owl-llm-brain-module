@@ -4,7 +4,6 @@
 
 from app.core.logic.shuffle_bag import ShuffleBag
 
-
 # Шаблоны агрессивных/жаргонных фраз с подстановкой слов
 TEMPLATES = [
     "Слышь ты, {word1}! Пойди башкой об стену епнись немножко. "

@@ -1,5 +1,7 @@
+import contextlib
 import json
 import uuid
+
 import ollama
 from qdrant_client import QdrantClient
 from qdrant_client.http import models
@@ -19,10 +21,8 @@ def recreate_collection():
     print(f"📦 Инициализация коллекции в Qdrant: {COLLECTION_NAME}")
 
     # Если старая коллекция есть — удаляем её, чтобы не плодить дубликаты
-    try:
+    with contextlib.suppress(Exception):
         client.delete_collection(collection_name=COLLECTION_NAME)
-    except Exception:
-        pass
 
     # Создаем заново (для nomic-embed-text размерность векторов строго 768)
     client.create_collection(

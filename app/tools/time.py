@@ -9,7 +9,6 @@ from langchain_core.tools import tool
 from app.core.logger import get_logger
 from app.utils.utils import Utils
 
-
 # --- Настройка логирования ---
 log = get_logger(__name__)
 

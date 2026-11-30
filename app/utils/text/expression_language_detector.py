@@ -4,7 +4,6 @@ from collections import defaultdict
 from typing import Dict, List, Pattern
 
 import pymorphy2
-from sqlalchemy.sql.coercions import expect_col_expression_collection
 
 from app.utils.utils import Utils
 
@@ -156,8 +155,8 @@ if __name__ == "__main__":
 '''
 Как донастраивать
 -----------------
-1. Добавить/исправить категории: передайте свой `patterns` при создании экземпляра.  
-2. Задать другие веса: аргумент `weights`.  
-3. Изменить пороги уровней экспрессии: поменяйте `levels`.  
+1. Добавить/исправить категории: передайте свой `patterns` при создании экземпляра.
+2. Задать другие веса: аргумент `weights`.
+3. Изменить пороги уровней экспрессии: поменяйте `levels`.
 4. Для более точного распознавания можно подключить `pymorphy2` (лемматизация) и/или модуль `rure` (Regex PCRE2) для очень большого списка слов; интерфейс класса менять не придётся.
 '''

@@ -1,17 +1,15 @@
 """
 Тесты для app/core/llm/llm.py — маршрутизация, парсинг, постобработка.
 """
-import re
 
-import pytest
 
 from app.core.llm.llm import (
-    _number_to_words,
-    classify_intent,
-    _extract_tool_call,
-    _parse_args,
     RE_MODE_CONSULTANT,
     RE_MODE_TOOLS,
+    _extract_tool_call,
+    _number_to_words,
+    _parse_args,
+    classify_intent,
 )
 
 

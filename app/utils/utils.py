@@ -8,13 +8,12 @@ import locale
 import logging
 import os
 import sys
-from typing import List, Tuple, Set
+from typing import List, Set, Tuple
 
 from fuzzywuzzy import fuzz
 
 from app.utils.text.insult_phrase_generator import generate_insult_phrase
 from app.utils.text.time_to_words import time_to_text
-
 
 # Настройка логгера
 logging.basicConfig()

@@ -1,5 +1,6 @@
-import os
 import json
+import os
+
 import ollama
 
 OLLAMA_MODEL = "qwen2.5:3b"

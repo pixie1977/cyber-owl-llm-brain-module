@@ -6,28 +6,31 @@ import time
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
+from app.config.config import FACE_URL
 from app.core.data.data import FaceDetection
 from app.core.llm.llm import process_request_with_llm
 from app.core.logger import get_logger
+from app.core.logic.shuffle_bag import ShuffleBag
 from app.core.logic.vector_search import VectorSearch
+from app.integration.client import PostClient
 from app.integration.integration_adapter import (
+    send_lw_down,
+    send_lw_up,
     send_mat_sign_servo,
     send_ready_servo,
     send_to_tts,
-    send_lw_up,
-    send_lw_down, stop_tts,
+    stop_tts,
 )
-from app.integration.client import PostClient
 from app.tools.brawl import get_mat_count, trigger_violent_mode
-from app.tools.movements import MovementController
 from app.tools.common_data.context_common import get_common_context
 from app.tools.common_data.context_psychology import get_psychology_phrase
 from app.tools.greetengs import get_greetengs
-from app.core.logic.shuffle_bag import ShuffleBag
+from app.tools.movements import MovementController
 from app.utils.text.basic_text_utils import find_and_crop_by_keywords
-from app.utils.text.expression_language_detector import RussianExpressionLanguageDetector
+from app.utils.text.expression_language_detector import (
+    RussianExpressionLanguageDetector,
+)
 from app.utils.text.levenstein_text_utils import similarity_ratio
-from app.config.config import FACE_URL
 
 # --- Мониторинг памяти ---
 _MEMORY_WARN_THRESHOLD_MB = 500  # предупреждение при >500MB
@@ -94,10 +97,7 @@ def _is_phrase_recent(phrase: str, cooldown: float = VECTOR_PHRASE_COOLDOWN_SECO
         (p, t) for p, t in _recent_phrases
         if current_time - t < cooldown
     ]
-    for p, _ in _recent_phrases:
-        if similarity_ratio(phrase, p) > 0.85:
-            return True
-    return False
+    return any(similarity_ratio(phrase, p) > 0.85 for p, _ in _recent_phrases)
 
 
 def _record_phrase(phrase: str) -> None:
@@ -532,7 +532,7 @@ class Behaviour:
                 if _is_phrase_recent(response):
                     log.info(f"Фраза уже произносилась недавно, пропускаем: {response}")
                     return
-                log.info(f"Совпадение по быстрому векторному поиску!")
+                log.info("Совпадение по быстрому векторному поиску!")
                 latest_response = response
                 last_user_question = raw_question
                 _record_phrase(response)

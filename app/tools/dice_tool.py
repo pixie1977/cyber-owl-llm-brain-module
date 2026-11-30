@@ -11,7 +11,7 @@ merov = MerovinJanReplicsForDnD()
 
 def _number_to_words(text: str) -> str:
     """Заменяет все целые числа в тексте на словесное представление.
-    
+
     Паттерн NdM (1d20, 2d6) заменяется на "N ДЭ M".
     Остальные числа — через num2words.
     """

@@ -72,7 +72,7 @@ class OwlGreetingGenerator:
         # Сборка компонентов
         обращение = random.choice(db["обращения"])
         фраза = random.choice(db["фразы"])
-        время = datetime.now().strftime("%H:%M")
+        datetime.now().strftime("%H:%M")
 
         # Вставляем имя, если оно передано
         if name:
