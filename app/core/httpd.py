@@ -17,7 +17,7 @@ from app.core.behaviour import Behaviour
 from app.core.data.data import TextRequest, FaceDetection
 from app.core.logger import get_logger
 from app.integration.integration_adapter import stop_tts, send_to_tts
-from app.tools.scheduler import get_scheduler
+from app.tools.scheduler_tool import get_scheduler
 
 # --- Настройка логирования ---
 log = get_logger(__name__)
