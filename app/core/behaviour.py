@@ -495,7 +495,7 @@ class Behaviour:
                 success = await self.execute_movement(movement_name)
                 if success:
                     movement_responses = {
-                        "scratch_belly": "Почёсываю животик, приятно!",
+                        "scratch_belly": "Угу-гу!",
                         "wave_wing": "Машу крылышком!",
                         "hugs": "Обнимаю тебя крепко-крепко!",
                     }
