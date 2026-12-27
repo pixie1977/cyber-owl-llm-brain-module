@@ -3,9 +3,6 @@ from __future__ import annotations
 import random
 from typing import List
 
-# ✅ Инициализация случайного генератора при импорте
-random.seed()
-
 
 class ShuffleBag:
     """
@@ -32,8 +29,6 @@ class ShuffleBag:
     def _reset(self) -> None:
         self._items = self.reference_items.copy()
         random.shuffle(self._items)
-        # Очищаем счетчик использованных элементов (если нужно отслеживать — можно оставить)
-        self._used: List[str] = []
 
     def pick(self) -> str:
         if not self._items:

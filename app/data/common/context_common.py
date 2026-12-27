@@ -1,50 +1,12 @@
-import logging
-import os
-
-from app.core.logic.shuffle_bag import ShuffleBag
+from app.services.greetings import get_greetengs
 from app.tools.jokes import get_joke
+from app.utils.logic.shuffle_bag import ShuffleBag
 from app.utils.utils import Utils
-
-CURRENT_DIRECTORY = os.path.dirname(os.path.abspath(__file__))
-
-# log
-logging.basicConfig()
-log = logging.getLogger()
-log.setLevel(logging.INFO)
 
 # ==================== Команды быстрого поиска ====================
 
-# --- Стоп-команды для немедленной остановки озвучки ---
-STOP_COMMANDS = ["стоп", "молчи", "хватит", "замолчи", "прекрати", "stop", "quiet", "silence"]
-
-# --- Команды для запоминания лица ---
-REGISTER_COMMANDS = ["запомни", "запомни меня", "меня зовут", "моё имя", "зови меня"]
-
-# --- Команды физических движений ---
-MOVEMENT_COMMANDS = [
-    "погладь", "погладь меня", "погладь живот", "погладь пузико",
-    "помаши", "помаши крылом", "помаши",
-    "обними", "обними меня", "объятия", "дай обнимашки",
-]
-
-# --- Маппинг фраз на названия движений ---
-MOVEMENT_NAME_MAP = {
-    "погладь": "scratch_belly",
-    "погладь меня": "scratch_belly",
-    "погладь живот": "scratch_belly",
-    "погладь пузико": "scratch_belly",
-    "помаши": "wave_wing",
-    "помаши крылом": "wave_wing",
-    "обними": "hugs",
-    "обними меня": "hugs",
-    "объятия": "hugs",
-    "дай обнимашки": "hugs",
-}
-
-GREETENGS_SHUFFLE = None
 SHUT_UP_SHUFFLE = None
 GET_LOST_SHUFFLE = None
-HOW_ARE_YOU = None
 
 
 def shut_up():
@@ -62,19 +24,6 @@ def shut_up():
             "Молчите сами ‒ получите тишину в подарок!"
         ])
     return SHUT_UP_SHUFFLE.pick()
-
-
-def get_greetengs():
-    global GREETENGS_SHUFFLE
-    if GREETENGS_SHUFFLE is None:
-        GREETENGS_SHUFFLE = ShuffleBag([
-            "Привет!",
-            "Привет-привет!",
-            "Н+ИХ+АО!",
-            "Прив+етики! А теперь звезд+уй раб+отать.",
-            "Плодотв+орных сверш+ений!"
-        ])
-    return GREETENGS_SHUFFLE.pick()
 
 
 def get_lost():

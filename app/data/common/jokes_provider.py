@@ -1,7 +1,7 @@
 import logging
 import os
 
-from app.core.logic.shuffle_bag import ShuffleBag
+from app.utils.logic.shuffle_bag import ShuffleBag
 
 # Настройка логирования
 logging.basicConfig()
@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 
 # Путь к файлу с шутками
 CURRENT_DIRECTORY = os.path.dirname(os.path.abspath(__file__))
-JOKES_FILE_PATH = os.path.join(CURRENT_DIRECTORY, "../../data/jokes.txt")
+JOKES_FILE_PATH = os.path.join(CURRENT_DIRECTORY, "jokes.txt")
 
 # Глобальная переменная для хранения шуток
 JOKES_SHUFFLE = None

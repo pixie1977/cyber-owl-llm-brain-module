@@ -9,8 +9,8 @@ from typing import Optional
 from langchain_core.tools import tool
 
 from app.core.logger import get_logger
-from app.tools.scheduler import Scheduler
-from app.tools.scheduler_data import TaskType
+from app.models.scheduler import TaskType
+from app.services.scheduler import Scheduler
 
 log = get_logger(__name__)
 

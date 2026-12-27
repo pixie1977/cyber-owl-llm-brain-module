@@ -4,9 +4,14 @@
 """
 
 import os
-from distutils.util import strtobool
 
 from dotenv import load_dotenv
+
+
+def _parse_bool(value: str) -> bool:
+    """Преобразует строковое представление булева значения в bool."""
+    return value.strip().lower() in ("true", "1", "yes", "on")
+
 
 # Определяем текущую директорию
 CURRENT_DIRECTORY = os.path.dirname(os.path.abspath(__file__))
@@ -20,7 +25,7 @@ MBB_USE_TORCH_MODEL_MANAGER_STR = os.getenv("MBB_USE_TORCH_MODEL_MANAGER_STR")
 if not MBB_USE_TORCH_MODEL_MANAGER_STR:
     raise ValueError("Не задан MBB_USE_TORCH_MODEL_MANAGER_STR в .env")
 
-MBB_USE_TORCH_MODEL_MANAGER_STR = strtobool(MBB_USE_TORCH_MODEL_MANAGER_STR)
+MBB_USE_TORCH_MODEL_MANAGER_STR = _parse_bool(MBB_USE_TORCH_MODEL_MANAGER_STR)
 
 # Настройки сервера
 MBB_PORT = os.getenv("MBB_PORT")
@@ -48,7 +53,7 @@ MBB_PRINT_THINKING_LOG = os.environ.get('MBB_PRINT_THINKING_LOG')
 if not MBB_PRINT_THINKING_LOG:
     MBB_PRINT_THINKING_LOG = False
 else:
-    MBB_PRINT_THINKING_LOG = bool(strtobool(MBB_PRINT_THINKING_LOG))
+    MBB_PRINT_THINKING_LOG = _parse_bool(MBB_PRINT_THINKING_LOG)
 
 TTS_URL = os.getenv("TTS_URL")
 if not TTS_URL:

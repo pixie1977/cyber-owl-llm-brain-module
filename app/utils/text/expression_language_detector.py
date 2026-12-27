@@ -5,7 +5,7 @@ from typing import Dict, List, Pattern
 
 import pymorphy2
 
-from app.utils.utils import Utils
+from app.core.logger import get_logger
 
 
 class RussianExpressionLanguageDetector:
@@ -58,7 +58,7 @@ class RussianExpressionLanguageDetector:
 
     _DEFAULT_WEIGHTS = {"mat": 3, "blat": 2, "pro_slang": 1}
 
-    _log = Utils.create_logger(__name__)
+    _log = get_logger(__name__)
 
     def __init__(
             self,

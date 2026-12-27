@@ -11,11 +11,11 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.config.config import MBB_DOC_ROOT
-from app.core.behaviour import Behaviour
-from app.core.data.data import FaceDetection, TextRequest
+from app.core.behaviour import Behaviour, latest_question
 from app.core.logger import get_logger
 from app.integration.integration_adapter import stop_tts
-from app.tools.scheduler_tool import get_scheduler
+from app.models.schemas import FaceDetection, TextRequest
+from app.tools.schedule import get_scheduler
 
 # --- Настройка логирования ---
 log = get_logger(__name__)
@@ -83,7 +83,6 @@ async def receive_image_detect(request: list[FaceDetection]) -> dict:
 
 @app.get("/latest")
 async def get_latest_transcript() -> dict:
-    global latest_question
     """
     Возвращает последний полученный текст.
 

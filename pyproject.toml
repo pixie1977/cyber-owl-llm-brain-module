@@ -16,10 +16,32 @@ classifiers = [
 ]
 requires-python = ">=3.9"
 dependencies = [
-    "langchain-ollama",
+    "aiohttp",
+    "click",
+    "fastapi",
+    "fuzzywuzzy",
     "langchain",
-    "wikipedia",
+    "langchain-community",
+    "langchain-core",
+    "langchain-huggingface",
+    "langchain-ollama",
+    "langchain-qdrant",
+    "langgraph",
+    "num2words",
+    "numpy",
+    "pydantic",
+    "pydantic-settings",
+    "pymorphy2",
+    "pypdf",
+    "python-dotenv",
+    "python-Levenshtein",
+    "pyyaml",
+    "qdrant-client",
+    "requests",
+    "scikit-learn",
+    "sentence-transformers",
     "sympy",
+    "uvicorn",
 ]
 
 [project.optional-dependencies]

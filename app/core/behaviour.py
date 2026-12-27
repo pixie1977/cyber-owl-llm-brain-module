@@ -7,11 +7,11 @@ from enum import Enum
 from typing import Any, Dict, List, Optional
 
 from app.config.config import FACE_URL
-from app.core.data.data import FaceDetection
-from app.core.llm.llm import process_request_with_llm
 from app.core.logger import get_logger
-from app.core.logic.shuffle_bag import ShuffleBag
-from app.core.logic.vector_search import VectorSearch
+from app.core.mood import MoodTracker
+from app.core.personality import SassyOwlPersonality
+from app.data.common.context_common import get_common_context
+from app.data.common.context_psychology import get_psychology_phrase
 from app.integration.client import PostClient
 from app.integration.integration_adapter import (
     send_lw_down,
@@ -21,11 +21,13 @@ from app.integration.integration_adapter import (
     send_to_tts,
     stop_tts,
 )
+from app.llm.service import process_request_with_llm
+from app.models.schemas import FaceDetection
+from app.services.greetings import get_greetengs
+from app.services.movements import MovementController
 from app.tools.brawl import get_mat_count, trigger_violent_mode
-from app.tools.common_data.context_common import get_common_context
-from app.tools.common_data.context_psychology import get_psychology_phrase
-from app.tools.greetengs import get_greetengs
-from app.tools.movements import MovementController
+from app.utils.logic.shuffle_bag import ShuffleBag
+from app.utils.logic.vector_search import VectorSearch
 from app.utils.text.basic_text_utils import find_and_crop_by_keywords
 from app.utils.text.expression_language_detector import (
     RussianExpressionLanguageDetector,
@@ -46,10 +48,7 @@ last_user_question: Optional[str] = None  # Для корректной эхо-�
 
 # --- Константы времени (секунды) ---
 GREETING_COOLDOWN_SECONDS = 600  # 10 минут между обычными фразами
-DAILY_COOLDOWNS_SECONDS = 86400  # 24 часа для "ежедневных" событий (заготовка на будущее)
 VECTOR_PHRASE_COOLDOWN_SECONDS = 300  # 5 минут между повторением фраз из векторного поиска
-VECTOR_SIMILARITY_THRESHOLD = 0.9  # Повышенный порог для векторного поиска
-ECHO_SIMILARITY_THRESHOLD = 0.5  # Порог эхо-проверки: "как дела" vs "как жизнь" = 0.75 → не эхо
 
 # --- Стоп-команды для немедленной остановки озвучки ---
 STOP_COMMANDS = ["стоп", "молчи", "хватит", "замолчи", "прекрати", "stop", "quiet", "silence"]
@@ -80,9 +79,9 @@ MOVEMENT_NAME_MAP = {
 
 # --- Паттерны для извлечения имени ---
 NAME_PATTERNS = [
-    r"(?:я|меня зовут|моё имя|зови меня)[\s—–-]+([А-Яа-яЁёA-Za-z]+(?:[\s—–-][А-Яа-яЁёA-Za-z]+)*)",
-    r"запомни(?:\s+меня)?[\s,.-]+(?:меня\s+)?(?:зовут|имя)[\s—–-]+([А-Яа-яЁёA-Za-z]+)",
-    r"запомни(?:\s+меня)?[\s,.-]+([А-Яа-яЁёA-Za-z]+)",
+    r"(?:меня зовут|моё имя|зови меня|\bя\b)[\s—–-]+([А-Яа-яЁёA-Za-z]+(?:[\s—–-][А-Яа-яЁёA-Za-z]+)*)",
+    r"запомни(?:\s+меня)?[\s,.\-–—]+(?:меня\s+)?(?:зовут|имя)[\s,.\-–—]+([А-Яа-яЁёA-Za-z]+)",
+    r"запомни(?:\s+меня)?[\s,.\-–—]+([А-Яа-яЁёA-Za-z]+)",
 ]
 
 # --- История произнесённых фраз ---
@@ -200,12 +199,18 @@ class Behaviour:
         self._abort_processing: bool = False
         self._last_faces: List[FaceDetection] = []
         self._movement_controller = MovementController()
+        # Настроение и модель поведения (расширяемо).
+        self.mood = MoodTracker()
+        self.personality = SassyOwlPersonality()
 
     # ——— Основной цикл ———
     async def _loop(self) -> None:
         """Цикл обработки состояний."""
         while self.is_running:
             try:
+                # Постепенное ухудшение настроения со временем.
+                self.mood.tick()
+
                 if self.state == State.STARTED:
                     await send_ready_servo()
                     await self._speak(get_greetengs())
@@ -288,12 +293,12 @@ class Behaviour:
         Проверяет, является ли фраза стоп-командой.
 
         Args:
-            text: Текст фразы (в нижнем регистре).
+            text: Текст фразы (регистр не важен).
 
         Returns:
             True, если это стоп-команда.
         """
-        return any(cmd in text for cmd in STOP_COMMANDS)
+        return any(cmd in text.lower() for cmd in STOP_COMMANDS)
 
     def _extract_name_from_text(self, text: str) -> Optional[str]:
         """
@@ -309,10 +314,10 @@ class Behaviour:
             match = re.search(pattern, text)
             if match:
                 name = match.group(1).strip()
-                # .capitalize() не работает для кириллицы на некоторых Python
-                # Используем ручное преобразование: первая буква заглавная, остальные строчные
                 if name:
-                    return name[0].upper() + name[1:].lower()
+                    # .title() корректно капитализирует каждое слово
+                    # (включая случаи с дефисом: "мария-анна" -> "Мария-Анна")
+                    return name.title()
         return None
 
     def _is_register_command(self, text: str) -> bool:
@@ -440,6 +445,7 @@ class Behaviour:
             response = await process_request_with_llm(
                 item.get("query"),
                 item.get("expression"),
+                system_prompt=self.personality.prompt_for_mood(self.mood),
             )
 
         if response.strip():
@@ -463,6 +469,9 @@ class Behaviour:
         gc.collect()
 
         raw_question = request.strip().lower()
+
+        # Реакция настроения на слова пользователя (добрые/грубые).
+        self.mood.observe_text(raw_question)
 
         # Быстрая реакция на стоп-команды
         if any(cmd in raw_question for cmd in STOP_COMMANDS):
@@ -517,10 +526,9 @@ class Behaviour:
             threshold=80,
         )
 
-        # Эхо-проверка: сравниваем текущий вопрос с ПОСЛЕДНИМ вопросом пользователя,
-        # а не с ответом бота — это предотвращает сброс при векторном поиске
-        # Порог 0.8: "камрад как дела" vs "камрад как жизнь" = 0.75 сходства → не эхо
-        is_not_echo = True #bool(similarity_ratio(raw_question, last_user_question or "") < ECHO_SIMILARITY_THRESHOLD)
+        # Эхо-проверка намеренно отключена (is_not_echo всегда True).
+        # При необходимости можно включить сравнение с last_user_question через similarity_ratio.
+        is_not_echo = True
 
         log.info(f"Последний вопрос: {last_user_question}. Текущий вопрос: {raw_question}. Проверка на эхо: {is_not_echo}")
 

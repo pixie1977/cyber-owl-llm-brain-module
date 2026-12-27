@@ -4,7 +4,7 @@
 
 import re
 
-from app.core.logic.shuffle_bag import ShuffleBag
+from app.utils.logic.shuffle_bag import ShuffleBag
 
 agressive_words_txt = """
 Ащеул,

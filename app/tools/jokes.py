@@ -3,7 +3,7 @@
 """
 from langchain_core.tools import tool
 
-from app.tools.common_data.jokes_provider import get_joke
+from app.data.common.jokes_provider import get_joke
 
 
 @tool

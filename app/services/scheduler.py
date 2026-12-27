@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from typing import Callable, Dict, List, Optional
 
 from app.core.logger import get_logger
-from app.tools.scheduler_data import SchedulerTask, TaskStatus, TaskType
+from app.models.scheduler import SchedulerTask, TaskStatus, TaskType
 
 log = get_logger(__name__)
 

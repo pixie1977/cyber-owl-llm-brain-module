@@ -1,5 +1,5 @@
 """
-Клиент для взаимодействия с STT-сервером.
+Клиент для взаимодействия со STT-сервером.
 Отправляет запросы на распознавание и получает результаты.
 """
 
@@ -7,6 +7,10 @@ import asyncio
 from typing import Optional
 
 import aiohttp
+
+from app.core.logger import get_logger
+
+log = get_logger(__name__)
 
 
 class PostClient:
@@ -37,6 +41,13 @@ class PostClient:
         if self.session:
             await self.session.close()
 
+    def _ensure_session(self) -> bool:
+        """Проверяет, что сессия открыта (контекстный менеджер)."""
+        if not self.session:
+            log.error("Сессия не открыта. Используйте контекстный менеджер.")
+            return False
+        return True
+
     async def post(self, text: str) -> bool:
         """
         Отправляет текстовую строку на сервер через POST-запрос.
@@ -44,8 +55,7 @@ class PostClient:
         :param text: текст для отправки.
         :return: True, если запрос успешен.
         """
-        if not self.session:
-            print("❌ Сессия не открыта. Используйте контекстный менеджер.")
+        if not self._ensure_session():
             return False
 
         try:
@@ -55,7 +65,7 @@ class PostClient:
             ) as resp:
                 return resp.status == 200
         except Exception as e:
-            print(f"❌ Ошибка при отправке текста: {e}")
+            log.error("Ошибка при отправке текста: %s", e)
             return False
 
     async def post_json(self, json: dict) -> bool:
@@ -65,8 +75,7 @@ class PostClient:
         :param json:
         :return: True, если запрос успешен.
         """
-        if not self.session:
-            print("❌ Сессия не открыта. Используйте контекстный менеджер.")
+        if not self._ensure_session():
             return False
 
         try:
@@ -76,7 +85,7 @@ class PostClient:
             ) as resp:
                 return resp.status == 200
         except Exception as e:
-            print(f"❌ Ошибка при отправке JSON: {e}")
+            log.error("Ошибка при отправке JSON: %s", e)
             return False
 
     async def stop_tts(self) -> bool:
@@ -85,15 +94,14 @@ class PostClient:
 
         :return: True, если запрос успешен.
         """
-        if not self.session:
-            print("❌ Сессия не открыта. Используйте контекстный менеджер.")
+        if not self._ensure_session():
             return False
 
         try:
             async with self.session.get(f"{self.url}") as resp:
                 return resp.status == 200
         except Exception as e:
-            print(f"❌ Ошибка при остановке TTS: {e}")
+            log.error("Ошибка при остановке TTS: %s", e)
             return False
 
     async def post_register(self, json: dict) -> bool:
@@ -103,16 +111,15 @@ class PostClient:
         :param json: Словарь с данными регистрации (например, {"username": "ivan"}).
         :return: True, если запрос успешен.
         """
-        if not self.session:
-            print("❌ Сессия не открыта. Используйте контекстный менеджер.")
+        if not self._ensure_session():
             return False
 
         try:
             async with self.session.post(f"{self.url}", json=json) as resp:
-                print("post_register status: %s", resp.status)
+                log.info("post_register status: %s", resp.status)
                 return resp.status in (200, 201)
         except Exception as e:
-            print(f"❌ Ошибка при регистрации лица: {e}")
+            log.error("Ошибка при регистрации лица: %s", e)
             return False
 
     async def get_latest_transcript(self) -> str:
@@ -121,8 +128,7 @@ class PostClient:
 
         :return: Текст транскрипции или пустая строка.
         """
-        if not self.session:
-            print("❌ Сессия не открыта. Используйте контекстный менеджер.")
+        if not self._ensure_session():
             return ""
 
         try:
@@ -132,7 +138,7 @@ class PostClient:
                     return data.get("transcript", "").strip()
                 return ""
         except Exception as e:
-            print(f"❌ Ошибка при получении транскрипции: {e}")
+            log.error("Ошибка при получении транскрипции: %s", e)
             return ""
 
     async def poll_transcripts(self, interval: float = 2.0):
@@ -157,16 +163,12 @@ async def main():
     Пример асинхронного использования клиента.
     """
     async with PostClient("http://127.0.0.1:8082/api/tts/json") as client:
-        # Пример отправки текста
         success = await client.post("Это тестовое сообщение от клиента.")
-        if success:
-            print("✅ Сообщение отправлено")
-        else:
-            print("❌ Не удалось отправить сообщение")
+        print("Сообщение отправлено" if success else "Не удалось отправить сообщение")
 
-        print("📝 Начинаем опрос сервера каждые 1.5 секунды...")
+        print("Начинаем опрос сервера каждые 1.5 секунды...")
         async for text in client.poll_transcripts(interval=1.5):
-            print(f"💬 Получено: {text}")
+            print(f"Получено: {text}")
 
 
 if __name__ == "__main__":

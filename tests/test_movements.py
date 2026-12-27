@@ -10,7 +10,7 @@ from app.core.behaviour import (
     MOVEMENT_COMMANDS,
     Behaviour,
 )
-from app.tools.movements import (
+from app.services.movements import (
     DEFAULT_POSITION,
     HEAD_CENTER,
     HEAD_TILT_LEFT,
@@ -150,7 +150,7 @@ class TestMovementController:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -161,7 +161,7 @@ class TestMovementController:
     @pytest.mark.asyncio
     async def test_send_positions_failure(self):
         """Ошибка при отправке позиций."""
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.side_effect = Exception("Connection error")
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -183,7 +183,7 @@ class TestMovementController:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -198,7 +198,7 @@ class TestMovementController:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -212,7 +212,7 @@ class TestMovementController:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -226,7 +226,7 @@ class TestMovementController:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -240,7 +240,7 @@ class TestMovementController:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -254,7 +254,7 @@ class TestMovementController:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -307,7 +307,7 @@ class TestScratchBelly:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -324,7 +324,7 @@ class TestScratchBelly:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -341,7 +341,7 @@ class TestScratchBelly:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -365,7 +365,7 @@ class TestWaveWing:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -380,7 +380,7 @@ class TestWaveWing:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -402,7 +402,7 @@ class TestWaveWing:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -426,7 +426,7 @@ class TestHugs:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -443,7 +443,7 @@ class TestHugs:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -465,7 +465,7 @@ class TestHugs:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -487,7 +487,7 @@ class TestHugs:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -509,7 +509,7 @@ class TestHugs:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -533,7 +533,7 @@ class TestBehaviourMovementIntegration:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -547,7 +547,7 @@ class TestBehaviourMovementIntegration:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -561,7 +561,7 @@ class TestBehaviourMovementIntegration:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 
@@ -627,7 +627,7 @@ class TestMovementEdgeCases:
         mock_client = AsyncMock()
         mock_client.post_json = AsyncMock(return_value={"status": "ok"})
 
-        with patch("app.tools.movements.PostClient") as MockPostClient:
+        with patch("app.services.movements.PostClient") as MockPostClient:
             MockPostClient.return_value.__aenter__.return_value = mock_client
             MockPostClient.return_value.__aexit__.return_value = None
 

@@ -10,6 +10,26 @@ from app.core.logger import get_logger
 log = get_logger(__name__)
 
 
+def numbers_to_words(text: str) -> str:
+    """
+    Заменяет все целые числа (включая отрицательные) в тексте на словесное
+    представление через num2words (русская локаль).
+
+    Args:
+        text: Исходный текст с числами.
+
+    Returns:
+        Текст, где числа заменены словами.
+    """
+    def _replace_number(match: re.Match) -> str:
+        num = int(match.group())
+        try:
+            return num2words(num, lang="ru")
+        except Exception:
+            return match.group()
+
+    return re.sub(r"-?\d+", _replace_number, text)
+
 
 def clean_math_text(text: str) -> str:
     # Удаляем " целых ноль десятых", " целых ноль сотых" и т.д.

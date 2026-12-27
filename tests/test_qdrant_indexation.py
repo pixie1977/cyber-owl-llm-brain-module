@@ -42,7 +42,7 @@ def setup_and_teardown_collection(qdrant_client):
 
 def test_load_single_txt_into_qdrant(qdrant_client):
     """Тестирует загрузку plank.txt в Qdrant."""
-    from app.qdrant_indexation_script import load_single_txt
+    from app.scripts.qdrant_indexation import load_single_txt
 
     # Убедимся, что файл существует
     assert TEST_FILE.exists(), f"Тестовый файл {TEST_FILE} не найден."

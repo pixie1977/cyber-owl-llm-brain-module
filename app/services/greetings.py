@@ -1,4 +1,4 @@
-from app.core.logic.shuffle_bag import ShuffleBag
+from app.utils.logic.shuffle_bag import ShuffleBag
 
 GREETENGS_SHUFFLE = None
 

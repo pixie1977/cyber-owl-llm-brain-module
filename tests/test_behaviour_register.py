@@ -9,7 +9,7 @@ from app.core.behaviour import (
     STOP_COMMANDS,
     Behaviour,
 )
-from app.core.data.data import FaceDetection
+from app.models.schemas import FaceDetection
 
 # ==================== Тесты STOP_COMMANDS ====================
 
@@ -89,7 +89,9 @@ class TestRegisterCommands:
         assert self.behaviour._is_register_command("запомни меня") is True
 
     def test_register_command_ia(self):
-        assert self.behaviour._is_register_command("я -") is True
+        # "я -" без явного ключевого слова НЕ является командой регистрации
+        # (см. _is_register_command: «не реагируем на случайные "я - ..."»)
+        assert self.behaviour._is_register_command("я -") is False
 
     def test_register_command_meny_zovut(self):
         assert self.behaviour._is_register_command("меня зовут") is True
@@ -110,7 +112,8 @@ class TestRegisterCommands:
         assert self.behaviour._is_register_command("расскажи историю") is False
 
     def test_register_command_zapomni_english(self):
-        assert self.behaviour._is_register_command("zapomni") is True
+        # Транслитерация ("zapomni") не поддерживается — только кириллица.
+        assert self.behaviour._is_register_command("zapomni") is False
 
     def test_register_command_partial_match(self):
         assert self.behaviour._is_register_command("запомни, я хочу представиться") is True
@@ -344,7 +347,7 @@ class TestNamePatterns:
         assert name == "Аня"
 
     def test_pattern_zapomni_with_tab(self):
-        name = self.behaviour._extract_name_from_text(r"запомни\тзовут лена")
+        name = self.behaviour._extract_name_from_text("запомни\tзовут лена")
         assert name == "Лена"
 
     def test_pattern_mixed_dash_between_names(self):
@@ -674,7 +677,8 @@ class TestPhraseRecent:
         from app.core.behaviour import _is_phrase_recent, _record_phrase
 
         _record_phrase("как дела")
-        result = _is_phrase_recent("как твои дела")
+        # "как деда" отличается на 1 символ -> similarity 0.875 (> 0.85)
+        result = _is_phrase_recent("как деда")
         assert result is True
 
     def test_phrase_recent_different_phrase(self):

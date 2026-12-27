@@ -1,16 +1,13 @@
 """
-Модуль для загрузки и случайного выбора шуток из файла.
+Модуль для генерации IT-тостов и поздравлений.
 """
-
-import logging
 
 from langchain_core.tools import tool
 
-from app.core.logic.shuffle_bag import ShuffleBag
+from app.core.logger import get_logger
+from app.utils.logic.shuffle_bag import ShuffleBag
 
-# Настройка логирования
-logging.basicConfig()
-logger = logging.getLogger(__name__)
+log = get_logger(__name__)
 
 # 0. Мощные айтишные междометия для старта
 prefixes_bag = ShuffleBag([
@@ -116,6 +113,6 @@ def toast_tool(recipient: str = "") -> tuple[str, bool]:
     Returns:
         str: Полный текст готового праздничного IT-тоста для отправки в TTS.
     """
-    logger.info("Вызван personal_toast_tool. "+recipient)
+    log.info("Вызван personal_toast_tool: %s", recipient)
     return get_toast(recipient), True
 

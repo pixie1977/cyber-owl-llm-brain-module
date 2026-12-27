@@ -1,4 +1,4 @@
-from app.core.logic.shuffle_bag import ShuffleBag
+from app.utils.logic.shuffle_bag import ShuffleBag
 
 psy_speech = [
     "Три вещи, на которые можно смотреть бесконечно: огонь, вода и удивлённые глаза окружающих, внезапно осознавших, что тебе насрать на их мнение.",

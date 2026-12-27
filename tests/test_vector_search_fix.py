@@ -17,6 +17,25 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pytest
 
+
+def _light_init(self, interval=0.1):
+    """Облегчённая инициализация Behaviour для тестов без тяжёлых зависимостей."""
+    self.interval = interval
+    self._abort_processing = False
+    self._current_tts_task = None
+    self._last_faces = []
+    self.state = None
+    self.mood = MagicMock()
+    self.personality = MagicMock()
+
+
+async def _flush_tts(beh):
+    """Дожидается завершения фоновой TTS-задачи, созданной в _speak."""
+    task = getattr(beh, "_current_tts_task", None)
+    if task is not None and not task.done():
+        await task
+
+
 # ============================================================================
 # Тесты: similarity_ratio (Левенштейн)
 # ============================================================================
@@ -249,7 +268,7 @@ class TestEchoDetection:
         """Первый запрос после запуска → не эхо"""
         from app.core.behaviour import Behaviour
 
-        with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
+        with patch.object(Behaviour, '__init__', _light_init):
             beh = Behaviour()
             beh.expression_detector = MagicMock()
             beh.expression_detector.analyze.return_value = []
@@ -273,7 +292,7 @@ class TestEchoDetection:
         from app.core import behaviour
         from app.core.behaviour import Behaviour
 
-        with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
+        with patch.object(Behaviour, '__init__', _light_init):
             beh = Behaviour()
             beh.expression_detector = MagicMock()
             beh.expression_detector.analyze.return_value = []
@@ -302,7 +321,7 @@ class TestEchoDetection:
         from app.core import behaviour
         from app.core.behaviour import Behaviour
 
-        with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
+        with patch.object(Behaviour, '__init__', _light_init):
             beh = Behaviour()
             beh.expression_detector = MagicMock()
             beh.expression_detector.analyze.return_value = []
@@ -328,7 +347,7 @@ class TestEchoDetection:
         from app.core import behaviour
         from app.core.behaviour import Behaviour
 
-        with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
+        with patch.object(Behaviour, '__init__', _light_init):
             beh = Behaviour()
             beh.expression_detector = MagicMock()
             beh.expression_detector.analyze.return_value = []
@@ -353,7 +372,7 @@ class TestEchoDetection:
         """Фраза из векторного поиска не повторяетс��"""
         from app.core.behaviour import Behaviour
 
-        with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
+        with patch.object(Behaviour, '__init__', _light_init):
             beh = Behaviour()
             beh.expression_detector = MagicMock()
             beh.expression_detector.analyze.return_value = []
@@ -369,11 +388,13 @@ class TestEchoDetection:
                 with patch('app.core.behaviour.send_mat_sign_servo', new_callable=AsyncMock):
                     # Первый вызов — фраза произнесена
                     await beh.post_user_query("какой-то вопрос")
+                    await _flush_tts(beh)
                     assert len(tts_calls) == 1
                     assert tts_calls[0] == "крылатая фраза"
 
                     # Второй вызов с похожим вопросом — фраза не повторяется
                     await beh.post_user_query("другой похожий вопрос")
+                    await _flush_tts(beh)
                     assert len(tts_calls) == 1  # не увеличилась
 
     @pytest.mark.asyncio
@@ -381,7 +402,7 @@ class TestEchoDetection:
         """Векторный поиск не нашёл → ничего не происходит"""
         from app.core.behaviour import Behaviour
 
-        with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
+        with patch.object(Behaviour, '__init__', _light_init):
             beh = Behaviour()
             beh.expression_detector = MagicMock()
             beh.expression_detector.analyze.return_value = []
@@ -406,7 +427,7 @@ class TestEchoDetection:
         """Пустой вопрос → игнорируется"""
         from app.core.behaviour import Behaviour
 
-        with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
+        with patch.object(Behaviour, '__init__', _light_init):
             beh = Behaviour()
             beh.expression_detector = MagicMock()
             beh.expression_detector.analyze.return_value = []
@@ -425,7 +446,7 @@ class TestEchoDetection:
         """last_user_question обновляется при успешном векторном поиске"""
         from app.core.behaviour import Behaviour
 
-        with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
+        with patch.object(Behaviour, '__init__', _light_init):
             beh = Behaviour()
             beh.expression_detector = MagicMock()
             beh.expression_detector.analyze.return_value = []
@@ -445,7 +466,7 @@ class TestEchoDetection:
         """last_user_question обновляется при совпадении ключевых слов"""
         from app.core.behaviour import Behaviour
 
-        with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
+        with patch.object(Behaviour, '__init__', _light_init):
             beh = Behaviour()
             beh.expression_detector = MagicMock()
             beh.expression_detector.analyze.return_value = []
@@ -477,7 +498,7 @@ class TestVectorSearchThreshold:
 
     def test_high_similarity_returns_answer(self):
         """Высокое сходство (>0.9) → возвращает ответ (когда фраза не первая)"""
-        from app.core.logic.vector_search import VectorSearch
+        from app.utils.logic.vector_search import VectorSearch
         # Фраза-заглушка первая, искомая — вторая
         context = {
             "заглушка первая": "ответ заглушки",
@@ -489,7 +510,7 @@ class TestVectorSearchThreshold:
 
     def test_low_similarity_returns_none(self):
         """Низкое сходство (<=0.9) → process_answer(None) = 'None'"""
-        from app.core.logic.vector_search import VectorSearch
+        from app.utils.logic.vector_search import VectorSearch
         context = {
             "заглушка": "ответ заглушки",
             "как тебя зовут": "Меня зовут Сова"
@@ -502,7 +523,7 @@ class TestVectorSearchThreshold:
 
     def test_exact_match(self):
         """Точное совпадение → ответ (когда фраза не первая)"""
-        from app.core.logic.vector_search import VectorSearch
+        from app.utils.logic.vector_search import VectorSearch
         context = {
             "заглушка": "ответ заглушки",
             "сколько будет два плюс два": "Четыре"
@@ -513,7 +534,7 @@ class TestVectorSearchThreshold:
 
     def test_partial_match_below_threshold(self):
         """Частичное совпадение ниже порога → None"""
-        from app.core.logic.vector_search import VectorSearch
+        from app.utils.logic.vector_search import VectorSearch
         context = {
             "заглушка": "ответ заглушки",
             "как дела сегодня": "Хорошо, спасибо"
@@ -525,13 +546,13 @@ class TestVectorSearchThreshold:
 
     def test_empty_context_raises(self):
         """Пустой контекст → ValueError (sklearn не может обработать пустой список)"""
-        from app.core.logic.vector_search import VectorSearch
+        from app.utils.logic.vector_search import VectorSearch
         with pytest.raises(ValueError):
             VectorSearch({})
 
     def test_similar_but_not_identical_phrases(self):
         """Похожие, но не идентичные фразы"""
-        from app.core.logic.vector_search import VectorSearch
+        from app.utils.logic.vector_search import VectorSearch
         context = {
             "заглушка": "ответ заглушки",
             "что такое искусственный интеллект": "Это область ИИ"
@@ -571,7 +592,7 @@ class TestHallucinationScenario:
         """Серия запросов без ключевых слов → одна фраза не повторяется"""
         from app.core.behaviour import Behaviour
 
-        with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
+        with patch.object(Behaviour, '__init__', _light_init):
             beh = Behaviour()
             beh.expression_detector = MagicMock()
             beh.expression_detector.analyze.return_value = []
@@ -591,6 +612,7 @@ class TestHallucinationScenario:
                     # 5 последовательных запросов без ключевых слов
                     for i in range(5):
                         await beh.post_user_query(f"случайный вопрос {i}")
+                        await _flush_tts(beh)
 
                     # Фраза должна быть произнесена только ОДИН раз
                     assert len(tts_calls) == 1
@@ -601,7 +623,7 @@ class TestHallucinationScenario:
         """Разные фразы не повторяются в рамках cooldown"""
         from app.core.behaviour import Behaviour
 
-        with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
+        with patch.object(Behaviour, '__init__', _light_init):
             beh = Behaviour()
             beh.expression_detector = MagicMock()
             beh.expression_detector.analyze.return_value = []
@@ -627,12 +649,16 @@ class TestHallucinationScenario:
                 with patch('app.core.behaviour.send_mat_sign_servo', new_callable=AsyncMock):
                     # Первый раунд — совершенно разные фразы
                     await beh.post_user_query("синий слон летает высоко")
+                    await _flush_tts(beh)
                     await beh.post_user_query("красный дракон горит огнём")
+                    await _flush_tts(beh)
                     assert len(tts_calls) == 2
 
                     # Второй раунд — те же ключевые слова, cooldown ещё не прошёл
                     await beh.post_user_query("синий слон плавает глубоко")
+                    await _flush_tts(beh)
                     await beh.post_user_query("красный дракон летит над лесом")
+                    await _flush_tts(beh)
                     # Не должны повториться
                     assert len(tts_calls) == 2
 
@@ -641,7 +667,7 @@ class TestHallucinationScenario:
         """Запрос с ключевым словом не блокируется cooldown векторного поиска"""
         from app.core.behaviour import Behaviour
 
-        with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
+        with patch.object(Behaviour, '__init__', _light_init):
             beh = Behaviour()
             beh.expression_detector = MagicMock()
             beh.expression_detector.analyze.return_value = []
@@ -658,10 +684,12 @@ class TestHallucinationScenario:
                 with patch('app.core.behaviour.send_mat_sign_servo', new_callable=AsyncMock):
                     # Сначала векторный поиск
                     await beh.post_user_query("случайный вопрос")
+                    await _flush_tts(beh)
                     assert len(tts_calls) == 1
 
                     # Потом запрос с ключевым словом → идёт в LLM, не блокируется
                     await beh.post_user_query("совушка, что делаешь")
+                    await _flush_tts(beh)
                     # query_queue.put должен быть вызван
                     assert beh.query_queue.put.call_count == 1
 
@@ -671,7 +699,7 @@ class TestHallucinationScenario:
         from app.core import behaviour
         from app.core.behaviour import Behaviour
 
-        with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
+        with patch.object(Behaviour, '__init__', _light_init):
             beh = Behaviour()
             beh.expression_detector = MagicMock()
             beh.expression_detector.analyze.return_value = []
@@ -699,7 +727,7 @@ class TestHallucinationScenario:
         """
         from app.core.behaviour import Behaviour
 
-        with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
+        with patch.object(Behaviour, '__init__', _light_init):
             beh = Behaviour()
             beh.expression_detector = MagicMock()
             beh.expression_detector.analyze.return_value = []
@@ -710,19 +738,20 @@ class TestHallucinationScenario:
 
             with patch('app.core.behaviour.send_to_tts', new_callable=AsyncMock):
                 with patch('app.core.behaviour.send_mat_sign_servo', new_callable=AsyncMock):
-                    # Первый вопрос
-                    await beh.post_user_query("камрад как дела")
-                    assert beh.query_queue.put.call_count == 1
+                    with patch('app.core.behaviour.find_and_crop_by_keywords', return_value="вопрос"):
+                        # Первый вопрос
+                        await beh.post_user_query("камрад как дела")
+                        assert beh.query_queue.put.call_count == 1
 
-                    # Похожий но другой вопрос → не эхо → идёт в очередь
-                    await beh.post_user_query("камрад как жизнь")
-                    assert beh.query_queue.put.call_count == 2
+                        # Похожий но другой вопрос → не эхо → идёт в очередь
+                        await beh.post_user_query("камрад как жизнь")
+                        assert beh.query_queue.put.call_count == 2
 
-                    # Точный повтор → эхо → игнорируется
-                    await beh.post_user_query("камрад как дела")
-                    # Зависит от фактического similarity — может быть эхо или нет
-                    # Главное: система не падает
-                    assert beh.query_queue.put.call_count >= 1
+                        # Точный повтор → эхо → игнорируется
+                        await beh.post_user_query("камрад как дела")
+                        # Зависит от фактического similarity — может быть эхо или нет
+                        # Главное: система не падает
+                        assert beh.query_queue.put.call_count >= 1
 
 
 # ============================================================================
@@ -744,7 +773,7 @@ class TestEdgeCases:
         """Кириллица обрабатывается корректно"""
         from app.core.behaviour import Behaviour
 
-        with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
+        with patch.object(Behaviour, '__init__', _light_init):
             beh = Behaviour()
             beh.expression_detector = MagicMock()
             beh.expression_detector.analyze.return_value = []
@@ -760,6 +789,7 @@ class TestEdgeCases:
             with patch('app.core.behaviour.send_to_tts', side_effect=mock_tts):
                 with patch('app.core.behaviour.send_mat_sign_servo', new_callable=AsyncMock):
                     await beh.post_user_query("скажи что-нибудь на русском языке")
+                    await _flush_tts(beh)
                     assert len(tts_calls) == 1
 
     @pytest.mark.asyncio
@@ -767,7 +797,7 @@ class TestEdgeCases:
         """Очень длинный вопрос не ломает систему"""
         from app.core.behaviour import Behaviour
 
-        with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
+        with patch.object(Behaviour, '__init__', _light_init):
             beh = Behaviour()
             beh.expression_detector = MagicMock()
             beh.expression_detector.analyze.return_value = []
@@ -788,7 +818,7 @@ class TestEdgeCases:
         """Спецсимволы в запросе"""
         from app.core.behaviour import Behaviour
 
-        with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
+        with patch.object(Behaviour, '__init__', _light_init):
             beh = Behaviour()
             beh.expression_detector = MagicMock()
             beh.expression_detector.analyze.return_value = []
@@ -807,7 +837,7 @@ class TestEdgeCases:
         """Вопрос из одних пробелов → игнорируется"""
         from app.core.behaviour import Behaviour
 
-        with patch.object(Behaviour, '__init__', lambda self, interval=0.1: None):
+        with patch.object(Behaviour, '__init__', _light_init):
             beh = Behaviour()
             beh.expression_detector = MagicMock()
             beh.expression_detector.analyze.return_value = []

@@ -11,30 +11,30 @@ import time
 from typing import Dict
 
 from langchain_ollama import ChatOllama
-from num2words import num2words
 
 from app.config.config import MBB_OLLAMA_MODEL_NAME
-from app.core.llm.promts import (
+from app.core.logger import get_logger
+from app.llm.intent_router import classify_intent
+from app.llm.prompts import (
     PROMPT_CONSULTANT,
     PROMPT_CONSULTANT_VOICE,
     PROMPT_DEFAULT_CRAZY,
     PROMPT_TOOLS,
 )
-from app.core.llm.trigram_router_selection_config import classify_intent
-from app.core.logger import get_logger
 from app.tools.brawl import (
     get_mat_count,
     not_understand_this,
     trigger_vicious_response,
     trigger_violent_mode,
 )
-from app.tools.dice_tool import roll_dice_tool
+from app.tools.dice import roll_dice_tool
 from app.tools.jokes import joke_tool
 from app.tools.math import math_tool
 from app.tools.qdrant import search_knowledge_base
-from app.tools.scheduler_tool import schedule_task
+from app.tools.schedule import schedule_task
 from app.tools.time import time_tool
 from app.tools.toast import toast_tool
+from app.utils.text.number_to_words_ru import numbers_to_words
 
 log = get_logger(__name__)
 
@@ -96,17 +96,6 @@ RE_CHINESE = re.compile(r"[\u4e00-\u9fff]+")
 RE_CLEAN_TEXT = re.compile(r"[^а-яА-ЯёЁa-zA-Z0-9\s.,!?]")
 RE_SPACES = re.compile(r"\s+")
 
-def _number_to_words(text: str) -> str:
-    """Заменяет все целые числа в тексте на словесное представление."""
-    def _replace_number(match: re.Match) -> str:
-        num = int(match.group())
-        try:
-            return num2words(num, lang='ru')
-        except Exception:
-            return match.group()
-
-    return re.sub(r'\d+', _replace_number, text)
-
 _ollama_oom_blocked_until = 0.0
 
 
@@ -143,10 +132,12 @@ def _parse_args(raw_args) -> dict:
 
 
 async def process_request_with_llm(
-    user_message: str, expression_score: Dict
+    user_message: str, expression_score: Dict, system_prompt: str | None = None
 ) -> str:
     global _ollama_oom_blocked_until
     log.info("Вопрос: %s", user_message)
+    # Промпт базового режима; может быть переопределён моделью поведения (напр., под настроение).
+    crazy_prompt = system_prompt or PROMPT_DEFAULT_CRAZY
 
     now = time.time()
     if now < _ollama_oom_blocked_until:
@@ -184,7 +175,7 @@ async def process_request_with_llm(
                 else:
                     # Если триггер сработал ложно — отвечаем в базовом режиме
                     fallback = await llm_crazy.ainvoke([
-                        {"role": "system", "content": PROMPT_DEFAULT_CRAZY},
+                        {"role": "system", "content": crazy_prompt},
                         {"role": "user", "content": user_message},
                     ])
                     res = fallback.content or ""
@@ -220,7 +211,7 @@ async def process_request_with_llm(
             else:
                 # Режим по умолчанию ('crazy') — один сверхбыстрый проход без tools
                 ai_msg = await llm_crazy.ainvoke([
-                    {"role": "system", "content": PROMPT_DEFAULT_CRAZY},
+                    {"role": "system", "content": crazy_prompt},
                     {"role": "user", "content": user_message},
                 ])
                 res = ai_msg.content or ""
@@ -241,7 +232,7 @@ async def process_request_with_llm(
         res = res.replace(symbol, "")
 
     # Все числа → слова для TTS
-    res = _number_to_words(res)
+    res = numbers_to_words(res)
 
     res = RE_CLEAN_TEXT.sub(" ", res)
     res = RE_SPACES.sub(" ", res).strip()

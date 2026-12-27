@@ -1,16 +1,14 @@
 """
-Тесты для app/core/llm/llm.py — маршрутизация, парсинг, постобработка.
+Тесты для app/llm/service.py — маршрутизация, парсинг, постобработка.
 """
 
 
-from app.core.llm.llm import (
-    RE_MODE_CONSULTANT,
-    RE_MODE_TOOLS,
+from app.llm.intent_router import classify_intent
+from app.llm.service import (
     _extract_tool_call,
-    _number_to_words,
     _parse_args,
-    classify_intent,
 )
+from app.utils.text.number_to_words_ru import numbers_to_words as _number_to_words
 
 
 class TestNumberToWords:
@@ -126,16 +124,3 @@ class TestExtractToolCall:
             "content": None,
         })()
         assert _extract_tool_call(mock_msg) is None
-
-
-class TestRegexPatterns:
-    """Проверка регулярных выражений."""
-
-    def test_consultant_pattern(self):
-        assert RE_MODE_CONSULTANT.search("что такое")
-        assert RE_MODE_CONSULTANT.search("расскажи про")
-
-    def test_tools_pattern(self):
-        assert RE_MODE_TOOLS.search("который час")
-        assert RE_MODE_TOOLS.search("посчитай")
-        assert RE_MODE_TOOLS.search("кубик")
